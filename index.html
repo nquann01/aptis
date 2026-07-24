@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#16233d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Key Reading">
+<title>Ôn Key Reading APTIS</title>
+<style>
+  :root{
+    --ink:#16233d; --ink-soft:#3d4a63; --paper:#f6f3ec; --paper-raised:#ffffff;
+    --line:#dcd6c6; --brass:#a9762f; --brass-deep:#7d551f;
+    --good:#2f6d4f; --good-bg:#e4f0e8; --bad:#a3402f; --bad-bg:#faeae6;
+    --both:#5b4b8a; --both-bg:#ece8f6; --radius:14px;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);min-height:100vh;-webkit-tap-highlight-color:transparent;
+    background-image:radial-gradient(circle at 10% 0%,rgba(169,118,47,.06),transparent 40%),radial-gradient(circle at 90% 100%,rgba(22,35,61,.05),transparent 40%);}
+  .wrap{max-width:660px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 120px calc(16px + env(safe-area-inset-left));}
+  .boot{text-align:center;padding:70px 24px;color:var(--ink-soft);font-size:.95rem;line-height:1.6;}
+  .boot .boot-title{font-family:var(--serif);font-size:1.3rem;color:var(--ink);display:block;margin-bottom:10px;}
+  .boot .boot-hint{display:block;margin-top:14px;font-size:.85rem;color:var(--brass-deep);}
+
+  header.top{display:flex;align-items:baseline;justify-content:space-between;padding:6px 2px 16px;border-bottom:1px solid var(--line);margin-bottom:18px;}
+  header.top .brand{font-family:var(--serif);font-size:1.35rem;color:var(--ink);}
+  header.top .brand em{font-style:normal;color:var(--brass-deep);}
+  header.top .tag{font-size:.72rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.14em;}
+
+  .home-intro{font-size:.92rem;color:var(--ink-soft);margin:0 0 22px;line-height:1.55;}
+  .section-label{font-family:var(--serif);font-size:.98rem;color:var(--brass-deep);margin:26px 0 10px;display:flex;align-items:center;gap:10px;}
+  .section-label::after{content:"";flex:1;height:1px;background:var(--line);}
+
+  .set-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .set-btn{text-align:left;border:1px solid var(--line);background:var(--paper-raised);border-radius:11px;padding:11px 12px;cursor:pointer;transition:transform .1s ease;}
+  .set-btn:active{transform:scale(.97);}
+  .set-btn.selected{border-color:var(--brass);background:#fbf3e6;box-shadow:0 0 0 2px rgba(169,118,47,.15) inset;}
+  .set-btn .sname{font-size:.86rem;color:var(--ink);font-weight:600;line-height:1.25;}
+  .set-btn .smeta{font-size:.72rem;color:var(--ink-soft);margin-top:3px;}
+
+  .mode-cards{display:grid;gap:10px;}
+  .mode-card{text-align:left;border:1px solid var(--line);background:var(--paper-raised);border-radius:var(--radius);padding:14px 16px;cursor:pointer;display:flex;gap:14px;align-items:flex-start;}
+  .mode-card .icon{font-family:var(--serif);font-size:1.4rem;color:var(--brass-deep);line-height:1;padding-top:2px;}
+  .mode-card h3{margin:0 0 3px;font-size:1rem;font-family:var(--serif);color:var(--ink);}
+  .mode-card p{margin:0;font-size:.83rem;color:var(--ink-soft);line-height:1.4;}
+  .mode-card:active{background:#f1ede2;}
+
+  .smart-hero{border:1px solid var(--brass);background:linear-gradient(135deg,#fbf3e6,#fff);border-radius:var(--radius);padding:16px 16px 14px;cursor:pointer;box-shadow:0 2px 10px rgba(169,118,47,.12);}
+  .smart-hero:active{transform:scale(.99);}
+  .smart-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+  .smart-hero h3{margin:0 0 3px;font-family:var(--serif);font-size:1.1rem;color:var(--brass-deep);}
+  .smart-hero p{margin:0;font-size:.82rem;color:var(--ink-soft);line-height:1.4;}
+  .smart-go{flex-shrink:0;background:var(--brass-deep);color:#fff;border-radius:999px;padding:8px 14px;font-size:.82rem;font-weight:600;white-space:nowrap;}
+  .smart-stats{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px;}
+  .sstat{font-size:.76rem;color:var(--ink-soft);background:var(--paper-raised);border:1px solid var(--line);border-radius:999px;padding:4px 10px;}
+  .sstat b{color:var(--ink);font-weight:700;}
+  .sstat.hot b{color:var(--bad);}
+  .smart-note{font-size:.72rem;color:var(--bad);margin-top:9px;}
+
+  .start-bar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(to top,var(--paper) 60%,transparent);padding:16px calc(16px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));display:flex;justify-content:center;}
+  .start-btn{width:100%;max-width:628px;background:var(--ink);color:#f6f3ec;border:none;border-radius:999px;padding:15px 20px;font-size:1rem;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(22,35,61,.25);}
+  .start-btn:disabled{background:#b7b0a0;box-shadow:none;cursor:not-allowed;}
+  .start-btn:active:not(:disabled){transform:translateY(1px);}
+
+  .quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px;}
+  .back-btn{border:none;background:none;color:var(--ink-soft);font-size:.85rem;cursor:pointer;padding:6px 0;}
+  .progress-pill{font-size:.76rem;color:var(--ink-soft);background:var(--paper-raised);border:1px solid var(--line);padding:4px 10px;border-radius:999px;white-space:nowrap;}
+  .progress-track{height:4px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px;}
+  .progress-fill{height:100%;background:var(--brass);border-radius:99px;transition:width .25s ease;}
+
+  .meta-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;}
+  .part-badge{display:inline-block;font-family:var(--serif);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--brass-deep);background:#fbf3e6;border:1px solid #ecd9b8;padding:3px 10px;border-radius:99px;}
+  .srs-flag{font-size:.68rem;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);background:var(--paper-raised);}
+  .srs-flag.new{color:var(--both);border-color:#cfc6ea;background:var(--both-bg);}
+  .srs-flag.due{color:var(--brass-deep);border-color:#ecd9b8;background:#fbf3e6;}
+
+  .card{background:var(--paper-raised);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;margin-bottom:14px;}
+  .task-title{font-family:var(--serif);font-size:1.12rem;color:var(--ink);margin:0 0 4px;}
+  .task-instr{font-size:.82rem;color:var(--ink-soft);font-style:italic;margin:0 0 14px;line-height:1.4;}
+
+  /* GAP */
+  .gap-line{font-size:1rem;line-height:2.1;color:var(--ink);margin:2px 0;}
+  .gap-ex{color:var(--ink-soft);}
+  .gap-ex b{color:var(--good);font-style:normal;background:var(--good-bg);padding:1px 7px;border-radius:6px;}
+  select.gap-sel{font-family:var(--sans);font-size:.95rem;border:1.5px solid var(--brass);border-radius:8px;padding:5px 6px;background:#fff;color:var(--ink);max-width:46%;vertical-align:middle;}
+  select.gap-sel.ok{border-color:var(--good);background:var(--good-bg);color:#173d2a;}
+  select.gap-sel.no{border-color:var(--bad);background:var(--bad-bg);color:#5c1f14;}
+  .blank-word{display:inline-block;min-width:70px;border-bottom:2px solid var(--brass);text-align:center;color:var(--brass-deep);font-weight:600;padding:0 6px;}
+  .ans-word{display:inline-block;background:var(--good-bg);border:1px solid var(--good);color:#173d2a;border-radius:7px;padding:1px 9px;font-weight:600;}
+  .fix-note{color:var(--bad);font-size:.8rem;}
+  .fix-note b{color:var(--good);}
+
+  /* ORDER */
+  .given-card{background:#fbf3e6;border:1px dashed #ecd9b8;border-radius:10px;padding:10px 12px;font-size:.92rem;color:var(--ink);margin-bottom:12px;line-height:1.4;}
+  .given-card .lbl{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--brass-deep);margin-bottom:3px;}
+  .subhead{font-size:.76rem;color:var(--ink-soft);margin:12px 0 7px;text-transform:uppercase;letter-spacing:.06em;}
+  .seq-list,.pool-list{display:grid;gap:8px;min-height:8px;}
+  .seq-empty{font-size:.82rem;color:var(--ink-soft);font-style:italic;padding:6px 2px;}
+  .sent{border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:11px 12px;font-size:.93rem;line-height:1.4;color:var(--ink);cursor:pointer;display:flex;gap:9px;align-items:flex-start;}
+  .sent:active{background:#efeae0;}
+  .sent .num{font-family:var(--mono);font-weight:700;color:var(--brass-deep);min-width:1.3em;}
+  .sent.ok{background:var(--good-bg);border-color:var(--good);}
+  .sent.ok .num{color:var(--good);}
+  .sent.no{background:var(--bad-bg);border-color:var(--bad);}
+  .sent.no .num{color:var(--bad);}
+  .sent.locked{cursor:default;opacity:.95;}
+  .correct-order{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;}
+  .correct-order .co{font-size:.9rem;color:var(--good);display:flex;gap:8px;margin:5px 0;line-height:1.35;}
+  .correct-order .co .num{font-family:var(--mono);font-weight:700;min-width:1.3em;}
+
+  /* MATCH */
+  .person{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:11px 13px;margin-bottom:9px;}
+  .person .plabel{font-family:var(--serif);font-weight:700;color:var(--brass-deep);margin-bottom:4px;font-size:.95rem;}
+  .person .ptext{font-size:.88rem;line-height:1.5;color:var(--ink-soft);}
+  .mq{display:flex;gap:9px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0;}
+  .mq:last-child{border-bottom:none;}
+  .mq .mqt{font-size:.9rem;color:var(--ink);line-height:1.35;flex:1;}
+  select.match-sel{font-family:var(--sans);font-size:.9rem;border:1.5px solid var(--brass);border-radius:8px;padding:5px 6px;background:#fff;color:var(--ink);flex-shrink:0;min-width:96px;}
+  select.match-sel.ok{border-color:var(--good);background:var(--good-bg);}
+  select.match-sel.no{border-color:var(--bad);background:var(--bad-bg);}
+  .mq .mfix{font-size:.78rem;color:var(--good);flex-shrink:0;white-space:nowrap;}
+
+  .feedback{margin:12px 0 2px;font-size:.9rem;font-weight:600;}
+  .feedback.ok{color:var(--good);}
+  .feedback.no{color:var(--bad);}
+
+  .nav-row{display:flex;gap:10px;margin-top:6px;}
+  .nav-btn{flex:1;border:none;border-radius:999px;padding:14px;font-size:.95rem;font-weight:600;cursor:pointer;font-family:var(--sans);}
+  .nav-btn.primary{background:var(--ink);color:#f6f3ec;}
+  .nav-btn.primary:disabled{background:#c8c1b0;color:#8b8574;cursor:not-allowed;}
+  .nav-btn.ghost{background:none;border:1.5px solid var(--line);color:var(--ink-soft);}
+
+  .result-hero{text-align:center;padding:28px 10px 8px;}
+  .result-score{font-family:var(--serif);font-size:3rem;color:var(--brass-deep);line-height:1;}
+  .result-score span{font-size:1.3rem;color:var(--ink-soft);}
+  .result-label{color:var(--ink-soft);font-size:.9rem;margin-top:6px;}
+  .empty-hint{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:26px 12px;line-height:1.5;}
+  ::selection{background:#f0dfb8;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="boot"><span class="boot-title">Key Reading · APTIS</span>Đang tải ứng dụng…
+    <span class="boot-hint">Nếu mãi không hiện, hãy mở file này bằng <b>trình duyệt</b> (Safari/Chrome).</span></div>
+</div>
+<noscript><div style="max-width:640px;margin:40px auto;padding:24px;text-align:center;font-family:sans-serif;color:#3d4a63;">
+<b style="font-size:1.2rem;color:#16233d;">Cần bật JavaScript</b><br><br>Mở file bằng trình duyệt (Safari/Chrome) và bật JavaScript.</div></noscript>
+
+<script id="data-blob" type="application/json">[{"id":"de-p1","label":"Đề · Part 1 — Điền từ","source":"de","part":1,"items":[{"id":"de-p1-1","type":"gap","title":"Coming to my place","example":{"before":"I'm","answer":"happy","after":"that you are coming to my place."},"gaps":[{"before":"When you are at the train","answer":"station","after":", go to the main gate."},{"before":"The bus","answer":"stop","after":"are near."},{"before":"My house is on Parkon Street. It's","answer":"green","after":", so you can not miss it."},{"before":"After you come, we will have","answer":"dinner","after":"."},{"before":"In the evening, we can watch some","answer":"films","after":"together."}],"bank":["station","stop","green","dinner","films"]},{"id":"de-p1-2","type":"gap","title":"Being healthier","example":null,"gaps":[{"before":"In the","answer":"morning","after":", I cycle to work."},{"before":"My","answer":"friends","after":"cycle to work with me."},{"before":"Therefore, I","answer":"leave","after":"my car at my house."},{"before":"I feel","answer":"good","after":"after cycling to work."},{"before":"Then, I drink water and eat healthy","answer":"food","after":"."}],"bank":["morning","friends","leave","good","food"]},{"id":"de-p1-3","type":"gap","title":"A new apartment","example":null,"gaps":[{"before":"I","answer":"love","after":"the area where I live now."},{"before":"I have a kitchen, but it's very","answer":"small","after":"."},{"before":"I work at a","answer":"shop","after":"and I sell clothes."},{"before":"Everyday, I talk to many","answer":"people","after":"."},{"before":"I am on my holiday and I am excited that I can","answer":"visit","after":"you soon."}],"bank":["love","small","shop","people","visit"]},{"id":"de-p1-4","type":"gap","title":"Staying in a village","example":null,"gaps":[{"before":"We are","answer":"staying","after":"in a house in a small village."},{"before":"The house has many trees in its","answer":"garden","after":"."},{"before":"I went fishing with my","answer":"children","after":"and it was fun."},{"before":"We are going to","answer":"visit","after":"the local town."},{"before":"The town has many","answer":"old","after":"buildings and they have a long history."}],"bank":["staying","garden","children","visit","old"]},{"id":"de-p1-5","type":"gap","title":"Far from work","example":{"before":"Hi Jane, Thanks for your email. Everything is","answer":"good","after":"to me now."},"gaps":[{"before":"My","answer":"home","after":"is now far from work."},{"before":"I have to","answer":"drive","after":"to work."},{"before":"I sometimes meet","answer":"friends","after":"at the coffee shop for lunch."},{"before":"We walk in the","answer":"park","after":"sometimes."},{"before":"The trees are","answer":"pretty","after":"so we like looking at them."}],"bank":["home","drive","friends","park","pretty"]}]},{"id":"de-p23","label":"Đề · Part 2+3 — Sắp xếp câu","source":"de","part":2,"items":[{"id":"de-o-1","type":"order","title":"Making films","given":"Here are some ideas to help you talk about making films.","sentences":["The films in that period were different from the films of today.","This is because they were black and white, and there was no sound.","In addition to these technical limitations, film producers also had a very low budget.","This lack of money mostly affected actors, and they didn't earn much.","Things have changed over time, and some of them have earned millions of dollars after appearing in films."]},{"id":"de-o-2","type":"order","title":"Family Sports Day","given":"This is what happened during the weekend race and games.","sentences":["It started early on Saturday morning with a ten-mile race for adults.","Sixty men and women ran in this, and Ms Kamur won with a very fast time.","After receiving the prize, the children's activities and competitions began.","These activities included football, jumping, and swimming, and they had lots of fun.","They were all very hungry after all these, so they enjoyed tasty food and drinks with their parents."]},{"id":"de-o-3","type":"order","title":"The first American woman in Space","given":"This is the story of Mae, the first African-American woman to travel into space.","sentences":["With the support from her parents, she went to university to study science.","Her degree enabled her to get a place on the training course in USA.","This is about space, and it helps Mae to become a member of a research team.","As part of this group, she traveled to space and did a lot of experiments.","Some of those were about growing plants and some animals in a spaceship."]},{"id":"de-o-4","type":"order","title":"Music show at the park","given":"Here are some directions and activities when visiting my place.","sentences":["The local authority planned, sponsored, and paid for everything.","Because of this, it was free and five thousand people attended it.","Many of them arrived early and visited nearby shops while they were waiting for it to begin.","The staff there had a busy day, but they were able to close early and watch the famous singer perform.","He performed for two hours and everyone had great fun."]},{"id":"de-o-5","type":"order","title":"New Café in Town","given":"There was a new café in town so I decided to give it a try.","sentences":["It was full of people, and the staff were working hard on their first day.","Despite the crowd, they found me a nice table and brought me a menu.","When I first looked at the menu, I was disappointed since I hoped to see a variety of dishes.","I had to choose one of those, so I decided to choose the most expensive sandwich.","It was really good with cheese topping, and I would definitely go back to this place."]},{"id":"de-o-6","type":"order","title":"The History of Travel","given":"Travelling has changed over time.","sentences":["In the past, only very rich people could afford to travel long distances.","The invention of cars and trains had changed everything and made travelling cheaper.","After these two means of transport, travelling becomes even easier with aeroplanes.","Because flying with them is so fast, more people now go abroad for holiday and business.","It is more convenient to travel to other part of the world due to the improvement in transports."]},{"id":"de-o-7","type":"order","title":"College Welcoming Day","given":"All students will attend the welcoming day on Monday, the 19th.","sentences":["The day will begin at 10 a.m in the morning with a short presentation.","At the end of this talk, you will meet the heads of departments and teachers.","These staff members will give you a guided tour in the buildings and our sport facilities in small groups.","During this visit, you will need to stay with these students until lunch break.","This meal will be provided on the second floor of the engineering building."]},{"id":"de-o-8","type":"order","title":"End-of-term project","given":"These are the instructions for your end-of-term project.","sentences":["For end of term project, you need to choose at least 2 of these.","It needs to include relevant images and your own text about the topic.","Then you need to use images and written work to create a presentation.","Your presentation offer your key points and you have around 5 minutes to talk.","After this time, other students are able to ask questions and you need to answer them."]},{"id":"de-o-9","type":"order","title":"A singer","given":"Michael Jackman is a famous stage singer and performer.","sentences":["Before becoming famous at a young age, he studied art and music at high school.","During this education, he started to perform on stage.","During his performances on stage, he likes to wear colorful clothes and paint his face.","This strange ways of dressing and his songs attracted people's attention.","They started to follow him on social media and he is now very famous."]}]},{"id":"de-p4","label":"Đề · Part 4 — Ghép ý kiến","source":"de","part":4,"items":[{"id":"de-m-1","type":"match","title":"Childhood games","people":[{"label":"A","text":"As a child, I spent countless hours playing board games with my friends. The rules were simple and easy to grasp, which made the games enjoyable and accessible. As I grew older, I came to believe that board games could be a wonderful way for families to bond. However, modern games have become far more complex, with numerous rules and a wide range of characters to choose from. Although I truly enjoyed playing with my two boys and we often laughed together, I found that learning how to play required quite a bit of effort."},{"label":"B","text":"I preferred playing outdoors with my friends when I was small. Fortunately, the weather where we lived was usually pleasant, so we often spent hours running around and chasing each other on the field. At times, we would lie down on the grass and make funny faces, enjoying the carefree moments of childhood. Those memories remain incredibly precious to me and shaped my desire to be surrounded by people. Even now, I find it difficult to stay at home alone for long."},{"label":"C","text":"I wasn't able to move much as a child and even now. Instead, I was captivated by books and often preferred reading in my free time. There was a library I frequently visited, where I could lose myself in different stories for hours. Nowadays, I don't read as much as I used to, but I also don't go out very often because I spend time on my computer. I especially enjoy interactive games, as they allow me to socialise and connect with people online."},{"label":"D","text":"I love playing outdoors. On gloomy days, which happened quite often, I would stare sadly out of the window, wishing I could be outside. There wasn't much to do indoors back then—until one day my mother surprised me with a box full of art supplies. Inside were vibrant palettes, paintbrushes of different sizes, and stacks of clean paper. That was the moment I discovered another passion: painting. I could spend hours simply gazing at a blank canvas, imagining what picture I might bring to life next."}],"questions":[{"q":"Who enjoyed playing games with their children?","answer":"A"},{"q":"Who enjoyed playing with other children as a child?","answer":"B"},{"q":"Who preferred reading books as a child?","answer":"C"},{"q":"Who enjoyed playing modern games?","answer":"C"},{"q":"Who enjoyed doing arts as a child?","answer":"D"},{"q":"Who thought childhood games were much simpler?","answer":"A"},{"q":"Who wished they could spend more time outdoors?","answer":"D"}]},{"id":"de-m-2","type":"match","title":"A music festival","people":[{"label":"A","text":"This is my first time going to a concert, and the experience was quite mixed. During the first two days, the music was rather ordinary, and the event would have been far more enjoyable if there had been just a little sunshine to brighten things up. Luckily, the last day completely changed my impression, as I finally got to see my favorite singers. Meeting them and enjoying the performances made the whole trip memorable and truly special."},{"label":"B","text":"I attend music festivals every year, and over time it has become something of a personal tradition. I really enjoy the energetic atmosphere where people come together to share music and excitement. This particular festival, however, felt quite different from what I am used to. The weather conditions were less than perfect, though it didn't bother me that much, as I have enjoyed festivals in the rain before. The venue was moderately convenient and the performances themselves were rather unremarkable. To be honest, I doubt I will choose to come back in the future."},{"label":"C","text":"I don't like one particular type of music being played at festivals, as I much prefer a variety of genres to enjoy and dance to. Luckily, this event truly lived up to what I was hoping for. The songs and melodies were absolutely impressive, leaving a strong impression on me. Although there was some rain, I actually felt it made the atmosphere even more vibrant and fun. One drawback, however, was the ticket price was quite high, which many students, including me, found difficult to afford."},{"label":"D","text":"My band and I were invited to play at this festival, and we delivered the kind of performance our audience has come to expect from us. The show turned out to be truly memorable, not only because of the energy on stage but also because some of our former members and past collaborators were present. It felt great to reconnect with them and share stories after the performance. The atmosphere overall was very positive, and the crowd seemed to enjoy every moment. The only real challenge was that the venue was located quite far from the main road, which made moving our instruments and equipment rather inconvenient."}],"questions":[{"q":"Who is disappointed with the weather?","answer":"A"},{"q":"Who was not impressed by the event overall?","answer":"B"},{"q":"Who enjoyed all the music at the music event?","answer":"C"},{"q":"Who thought the event was expensive?","answer":"C"},{"q":"Who likes meeting old friends?","answer":"D"},{"q":"Who thought the location was not good?","answer":"D"},{"q":"Who enjoyed the final day of the music event?","answer":"A"}]},{"id":"de-m-3","type":"match","title":"Choosing a career","people":[{"label":"A","text":"When I finished school, I didn't really know what I wanted to do. Some people advised me to get a job right away. However, I preferred to gain some practical experience first. That's why I applied for many volunteering roles. Even though I didn't earn any money, I was able to try different kinds of work. Looking back, I'm happy with my decision because of the useful knowledge I gained."},{"label":"B","text":"I went straight to university after I graduated from high school. I had always wanted to become a teacher, so there was no need to look at other careers. Three months ago, I joined an internship at a local school. It was really an eye-opening experience, although the workload was heavier than I thought. Still, I believe it was very worthwhile."},{"label":"C","text":"As a child, I lived near a plumber and sometimes worked with her. She asked me to do easy jobs like checking for pipe leaks or fastening the nails with a screw. So later, it felt natural for me to study at university to become an electrician. Now that I see there are short online electrical courses, I wish I had chosen that instead."},{"label":"D","text":"After school, I wanted some time to figure out what I really wanted. So I started looking for temporary jobs. However, it was difficult to find one because most companies didn't accept people without experience. In the end, a game company contacted me and I agreed to work with them. The job was hybrid, so sometimes I worked in the evenings, but that was fine for me."}],"questions":[{"q":"Who did not want to change to other careers?","answer":"B"},{"q":"Who thinks it was hard to get the first job?","answer":"D"},{"q":"Who enjoys working in a flexible work environment?","answer":"D"},{"q":"Who enjoyed doing things with their hands?","answer":"C"},{"q":"Who thinks their training was too long?","answer":"C"},{"q":"Who enjoyed working when training?","answer":"B"},{"q":"Who think they benefited from working for free?","answer":"A"}]},{"id":"de-m-4","type":"match","title":"Volunteering","people":[{"label":"Boyd","text":"I understand many young people like volunteering abroad, because it gives them the chance to experience different cultures in real life. Working with local people helps volunteers understand traditions and daily habits better. However, I believe volunteering should not only be about cultural experience. It should also focus on supporting local communities by meeting real needs, such as education or environmental projects, so both volunteers and local people benefit."},{"label":"Emilia","text":"My mother was very involved with local charities, which influenced my view on volunteering. I think volunteering helps people develop useful skills like communication and teamwork, which can be helpful for future careers. In addition, it is a great way to make new friends, as volunteers often work closely together and share similar values. This social connection makes volunteering more enjoyable and meaningful."},{"label":"Noah","text":"I'm busy with work these days, so I don't always have time to volunteer in person. However, I believe people can still help by donating money to reliable organizations. Financial support allows charities to continue their projects and help more people. Even small donations can make a positive difference, especially when many people contribute together."},{"label":"Chinua","text":"I don't have many financial resources, so I prefer to volunteer my time and effort instead. Volunteering gives me a good reason to travel and explore new places while helping others. Many volunteer activities also involve physical work, which is good for my health. For me, volunteering brings both physical benefits and meaningful travel experiences."}],"questions":[{"q":"Who thinks volunteering is a good way to make friends?","answer":"Emilia"},{"q":"Who thinks volunteering can help advance a career?","answer":"Emilia"},{"q":"Who thinks volunteering can be helped by giving money?","answer":"Noah"},{"q":"Who thinks volunteering is a good reason to travel?","answer":"Chinua"},{"q":"Who thinks volunteering is good for culture?","answer":"Boyd"},{"q":"Who thinks volunteering enjoys physical benefits?","answer":"Chinua"},{"q":"Who thinks volunteering should help local communities?","answer":"Boyd"}]},{"id":"de-m-5","type":"match","title":"Extreme sports","people":[{"label":"Jose","text":"I don't usually like sports, but once I tried sea diving at the invitation of my friends. I fell in love with this sport ever since my first attempt. Extreme sports can be very dangerous; therefore, before I decided to take it up as a hobby, I made sure that I fully understood all the guidance from my expert trainers, who have years of experience. This helped me improve myself and feel more confident."},{"label":"Marisol","text":"Some people like jumping out of aeroplanes or exploring the sea. I'm a pilot, and I have never understood why people would throw themselves into such danger. I once tried an extreme sport and realised I was right from the beginning. My job is already overwhelming and involves enough risky activities. Now, I prefer something more casual, such as baseball or volleyball."},{"label":"Bao","text":"As a child, I used to play sports because they were part of our school curriculum. I mean, whose school isn't? However, I have never enjoyed those activities. Some students are naturally gifted, as they have strong physiques and are able to endure long running sessions; however, not everyone is the same. For me, these lessons were rather a waste of time, as I preferred staying indoors and reading books."},{"label":"Sira","text":"Doing free-diving requires a lot of patience and effort to become proficient. I live far away from the sea, so it is even more difficult for me. I can only do it a few times a year, which is never enough to satisfy my passion. Once I am in the water, I feel at home. I am surrounded by various types of fish and can almost touch them."}],"questions":[{"q":"Who enjoy doing extreme sports after first attempt?","answer":"Jose"},{"q":"Who avoids doing any sports?","answer":"Bao"},{"q":"Who wishes they are able to do extreme sports more often?","answer":"Sira"},{"q":"Who enjoy the nature while doing sports?","answer":"Sira"},{"q":"Who thinks training is important before doing extreme sports?","answer":"Jose"},{"q":"Who prefers traditional sports?","answer":"Marisol"},{"q":"Who thinks extreme sports are not necessary for them?","answer":"Marisol"}]}]},{"id":"de-p5","label":"Đề · Part 5 — Thứ tự tiêu đề","source":"de","part":5,"items":[{"id":"de-h-1","type":"order","subtype":"heading","title":"Mountain Summits","given":null,"sentences":["Our changing perceptions toward mountain","A unique sense of achievement","Publicising one's achievements","A wrong priority","A disturbing revelation","A new focus on sustainability","An intimate relationship"]},{"id":"de-h-2","type":"order","subtype":"heading","title":"The arrival of four-day week","given":null,"sentences":["A way of life now out date","Benefits for employees","Undesirable financial consequences","Unforeseen challenges for employees","Difficult to change old habits","Unfair for some people","Alternative solutions worth considering"]},{"id":"de-h-3","type":"order","subtype":"heading","title":"Woman Mathematics","given":null,"sentences":["Gender obscure achievements","Acknowledging achievement of a pioneer","Man unfairly credited","A long career showing exceptional ability","Labels can change perspective on people","Attempting to create a gender balance","Uniformity is not always beneficial"]}]},{"id":"k1","label":"Key · Test 1","source":"key","part":0,"items":[{"id":"k1-q1","type":"gap","title":"Email — nhà gần công viên","example":null,"gaps":[{"before":"I live in a house","answer":"near","after":"the park."},{"before":"My house has a kitchen but it is very","answer":"small","after":"."},{"before":"I work at a","answer":"shop","after":"to sell the clothes."},{"before":"I can meet many","answer":"people","after":"and want to talk to them."},{"before":"I am going to","answer":"visit","after":"my hometown."}],"bank":["near","small","shop","people","visit"]},{"id":"k1-q2","type":"order","title":"The new local coffee shop","given":"When I was at the coffee shop it was very crowded and the staff were very busy on the first day","sentences":["Although it was busy the staff still arranged a table for me","They gave me the menu and when I looked at it I saw quite a few dishes","I looked at all of those and chose the most expensive sandwich","It tasted quite good with cheese toppings and I will definitely go back to this place."]},{"id":"k1-q3","type":"order","title":"Transportation","given":"In the past, transportation was only available to the rich","sentences":["The invention of cars and trains had changed everything and made travelling cheaper.","After these two means of transport, travelling becomes even easier with aeroplanes","Because flying with them is so fast, more people now go abroad for holiday and business.","It is more convenient to travel to other part of the world due to the improvement in transports"]},{"id":"k1-q4","type":"match","title":"Extreme sport","people":[{"label":"A","text":"Before trying any extreme sport, I believe it's absolutely essential to train properly. These kinds of activities are exciting, but they can also be dangerous if you don't know what you're doing. I've seen people get hurt because they didn't prepare well. That's why I always make sure to take a training course and understand the safety rules before I try anything new. With the right preparation, I think extreme sports can be a great experience."},{"label":"B","text":"I've always been more into traditional sports like swimming, running, or playing tennis. They're fun and easy to do regularly. But a few months ago, I went bungee jumping during a holiday, and it was an incredible experience. I didn't expect to enjoy it so much! I still prefer regular sports for everyday fitness, but now I'm definitely more open to trying extreme sports once in a while for the adventure."},{"label":"C","text":"What I love most about extreme sports is how they let me enjoy nature in a different way. Activities like rock climbing or mountain biking allow me to explore amazing places while challenging myself physically and mentally. It's a way to disconnect from daily life and feel completely alive. If I had more time and money, I'd love to do these kinds of sports more often — especially in wild, remote areas."},{"label":"D","text":"I know some people find extreme sports exciting, but for me, they've never been important. I actually avoid them as much as possible. I don't like the idea of putting myself in danger just for fun. There are plenty of safer ways to stay active and enjoy life. I'd rather go for a walk or do yoga than jump out of a plane or climb a mountain. It's just not my thing."}],"questions":[{"q":"Who finds training before participating important?","answer":"A"},{"q":"Who finds extreme sports unimportant?","answer":"D"},{"q":"Who always avoids playing extreme sports?","answer":"D"},{"q":"Who likes traditional sports such as swimming?","answer":"B"},{"q":"Who still likes extreme sports after playing once?","answer":"B"},{"q":"Who enjoys nature?","answer":"C"},{"q":"Who wants to play more extreme sports?","answer":"C"}]},{"id":"k1-q5","type":"order","subtype":"heading","title":"Women Mathematicians","given":null,"sentences":["Gender obscures achievements","Acknowledging achievement of pioneering woman","Men unfairly credited","A long career showing exceptional ability","Labels can change perspective","Attempting to create a gender balance","Uniformity can be a disadvantage"]}]},{"id":"k2","label":"Key · Test 2","source":"key","part":0,"items":[{"id":"k2-q1","type":"gap","title":"Email — đi bảo tàng","example":null,"gaps":[{"before":"I went to the museum to","answer":"visit","after":"the new art exhibition."},{"before":"There was a big tree in the middle of the","answer":"room","after":"."},{"before":"The weather was very","answer":"hot","after":"that day."},{"before":"On the way home, I took the","answer":"train","after":"."},{"before":"At the museum, I could","answer":"speak","after":"with a tour guide about history."}],"bank":["visit","room","hot","train","speak"]},{"id":"k2-q2","type":"order","title":"Preparing to Write about a Place","given":"Before starting writing, you need to do research and find out more details about the country","sentences":["It must include data like its people, language, and its culture","It may not have enough those information, but still you can find similar ones","You can compare these three areas with your own country","This comparison can help you find similar understanding between the two nations"]},{"id":"k2-q3","type":"order","title":"Famous Singer","given":"He is a famous singer who is loved by many people.","sentences":["Before becoming famous, at the age of 15, he studied music at school","He spent many years practicing and learning how to perform.","His clothing style and performance on stage were very unique.","Because of that, he became well-known to many audiences."]},{"id":"k2-q4","type":"match","title":"A music festival","people":[{"label":"A","text":"This was my first time attending the Music Festival, and to be honest, the weather really didn't cooperate. It rained heavily on the first two days, which made it difficult to enjoy the outdoor activities. I still got wet in the tent. But I didn't let that ruin the experience. On the final day, the skies cleared up and the performances were truly amazing - especially the final act in the evening. That last day made it all worthwhile, and I left with some great memories despite the poor weather."},{"label":"B","text":"I've been to this festival a couple of times in the past, the quality was good the last times I came, but this time is completely different. The sound quality wasn't great, and the whole event just felt disorganised. There weren't enough facilities, and the staff didn't seem prepared to handle the crowd. I couldn't even interact with the band. I don't think I'll be coming back next year. It's simply not worth the money or the time anymore."},{"label":"C","text":"The festival this year had one of the best line-ups I've seen so far. I absolutely loved the energy of the performances, and the music was spot on throughout the weekend. However, I have to say the ticket prices were far too high, especially for students. I paid almost double what I did two years ago, and although I enjoyed the music, I'm not sure it offered good value for money. If they don't lower the prices next year, a lot of people might skip it."},{"label":"D","text":"We were playing in a band and we finished our performance in the morning. However, I stayed at the festival to meet up with some old band mates. We talked a lot. However, I didn't like the venue. It was too crowded and not well organised. The road to the tent village was also congested. I think they should choose a better location next year."}],"questions":[{"q":"Who liked the last performance of the show?","answer":"A"},{"q":"Who disappointed with the festival?","answer":"B"},{"q":"Who thought it was too expensive?","answer":"C"},{"q":"Who experienced bad weather?","answer":"A"},{"q":"Who liked to meet old friends?","answer":"D"},{"q":"Who enjoyed the music at the event?","answer":"C"},{"q":"Who didn't like the venue?","answer":"D"}]},{"id":"k2-q5","type":"order","subtype":"heading","title":"Four-day workweek","given":null,"sentences":["A way of life now outdated","Benefits for employees","Undesirable financial consequences","Unforeseen challenges for employees","Difficult to change old habits","Unfair for some people","Alternative solutions worth considering"]}]},{"id":"k3","label":"Key · Test 3","source":"key","part":0,"items":[{"id":"k3-q1","type":"gap","title":"Email — David gặp anh họ","example":null,"gaps":[{"before":"Tomorrow I have to go to the main bus","answer":"station","after":"to meet my cousin."},{"before":"Luckily, one of the bus","answer":"stops","after":"is very close to my house."},{"before":"My house is easy to find - it's","answer":"green","after":"and stands out from the others."},{"before":"This evening I'll make some eggs for","answer":"dinner","after":"because it's quick and simple."},{"before":"After that, we can relax and watch some","answer":"films","after":"together on TV."}],"bank":["station","stops","green","dinner","films"]},{"id":"k3-q2","type":"order","title":"Family sport day","given":"It took place on Saturday morning, there was a 10-meter race for adults.","sentences":["Sixty people took part, and among them, Ms. Kamus kept the fastest pace and won the race.","After she received her prize, the following time was dedicated to children's activities","The activities included football, swimming, skipping, and more, and the kids played happily together.","After finishing the games, the children were very hungry and ate with their parents."]},{"id":"k3-q3","type":"order","title":"The development of Films","given":"Old movies were very different from today's films.","sentences":["This is because they were only in black and white, and sometimes even without sound","In addition to these technological limits, the films had very low budgets.","Because of the lack of money, actors also had few opportunities to earn money from acting","Nowadays, everything has changed, and both actors and filmmakers can earn thousands of dollars from producing films."]},{"id":"k3-q4","type":"match","title":"Games from childhood","people":[{"label":"A","text":"When I was young, I really enjoyed playing board games. Now, in order to limit my kids' time on the computer, I often spend time playing with them. However, I struggle with today's games, because they have more characters and rules, which make us think a lot every time we play. Still, my children and I really enjoy them and we always have fun together."},{"label":"B","text":"When I was a child, I often played football with other kids of my age. Later, I can describe the process of kicking the ball around, running after it, and so on... That's what I mainly remember."},{"label":"C","text":"As a child, I didn't like going outside, so I chose reading books as my form of entertainment. The pages of the books gave me knowledge and imagination. Later, when I grew up, I started to enjoy modern games with colorful graphics, which help me relax and also boost my creativity."},{"label":"D","text":"When I was young, I loved outdoor activities. I remember on rainy days, I would sit by the window, staring outside, hoping the rain would stop. At those times, my mother usually gave me paper and a box of crayons. I really loved drawing and often did it at home whenever the weather wasn't good."}],"questions":[{"q":"Who enjoys playing with their children?","answer":"A"},{"q":"Who enjoyed playing with friends in childhood?","answer":"B"},{"q":"Who finds today's games harder than before?","answer":"A"},{"q":"Who enjoyed arts as a child?","answer":"D"},{"q":"Who waited and hoped to go outside?","answer":"D"},{"q":"Who enjoyed reading books as a child?","answer":"C"},{"q":"Who prefers modern games?","answer":"C"}]},{"id":"k3-q5","type":"order","subtype":"heading","title":"Mountain summits","given":null,"sentences":["Our changing perceptions toward mountain","A sense of achievement","Publicising one's achievements","A wrong priority","A disturbing revelation","A new focus on sustainability","An intimate relationship"]}]},{"id":"k4","label":"Key · Test 4","source":"key","part":0,"items":[{"id":"k4-q1","type":"gap","title":"Email — thăm trang trại của chú","example":null,"gaps":[{"before":"I had a chance to visit the","answer":"farm","after":"where my uncle lives."},{"before":"It was really","answer":"excited","after":"to play with my cousins every day."},{"before":"Sometimes, they","answer":"left","after":"me alone in a field."},{"before":"I had to try to find the","answer":"street","after":"to get home."},{"before":"We also sometimes","answer":"drink","after":"juice when we feel tired."}],"bank":["farm","excited","left","street","drink"]},{"id":"k4-q2","type":"order","title":"Woman in space","given":"With the support from parents, Mae went to university to study Science","sentences":["Her degree in the subject enabled her to take a training course in the USA","This was about space, she was later a member of the research team","As a part of this group, she traveled to space and did a lot of experiments.","Some of those were about growing plants and animals in spaceships."]},{"id":"k4-q3","type":"order","title":"The big music festival","given":"The local government planned, funded and paid for everything","sentences":["Because it was free, more than 5,000 people attended","People came early and sat in nearby shops waiting for the start time","The staff were very busy but still closed the shop early to watch the singer","The singer performed for 2 hours, everyone had great fun."]},{"id":"k4-q4","type":"match","title":"Choosing a career","people":[{"label":"A","text":"She had just graduated, but instead of starting a paid job, she chose to work for several charity organizations. She believed that this way she could gain useful experience and also receive many personal benefits."},{"label":"B","text":"From the very beginning, she had planned to become a teacher. After graduation, she continued with this career path. She worked as a trainee in several different schools and found the whole training process very exciting and rewarding."},{"label":"C","text":"He was a manual worker, a plumber. However, he wanted to change his career, so he decided to take a course in order to become an electrician. The course was designed to last for two months, but he hoped he could finish it earlier."},{"label":"D","text":"She found it very difficult to get a job after graduation because she had little experience. Eventually, she managed to find some freelance work that she could do from home in the evenings, which gave her a very flexible schedule."}],"questions":[{"q":"Who worked without pay?","answer":"A"},{"q":"Who was enthusiastic throughout her training?","answer":"B"},{"q":"Who did manual work?","answer":"C"},{"q":"Who wanted to finish his training earlier?","answer":"C"},{"q":"Who struggled to find a job after graduation?","answer":"D"},{"q":"Who stayed in the same career path she had chosen before?","answer":"B"},{"q":"Who worked in a flexible environment?","answer":"D"}]}]},{"id":"k5","label":"Key · Test 5","source":"key","part":0,"items":[{"id":"k5-q1","type":"gap","title":"Email — tập thể dục buổi sáng","example":null,"gaps":[{"before":"I get up early in the","answer":"morning","after":"and I go running."},{"before":"My","answer":"friend","after":"come and exercise with me."},{"before":"I","answer":"leave","after":"my car at home and go for a walk."},{"before":"Exercise is","answer":"good","after":"for my body."},{"before":"I usually drink a lot of water and eat healthy","answer":"food","after":"."}],"bank":["morning","friend","leave","good","food"]},{"id":"k5-q2","type":"order","title":"Group presentation","given":"You need to prepare materials for your group presentation.","sentences":["Then, present your topic to the class.","During the presentation, you must use proper pictures and words to explain the ideas","After the presentation, the other students ask questions.","Group members must take turns answering these."]},{"id":"k5-q3","type":"order","title":"End of term project about history","given":"The end of term project will focus on at least two of these chapters","sentences":["It will have relevant pictures, and your own writing on the topic","You will then need to use these pictures and written word to create a presentation to the class","This will point out the key points, and should last about 5 minutes in total","After that, other students will have questions for you and you have to answer them."]}]},{"id":"k6","label":"Key · Test 6","source":"key","part":0,"items":[{"id":"k6-q1","type":"gap","title":"Email — kỳ nghỉ bên bờ nước","example":null,"gaps":[{"before":"The water is","answer":"clear","after":"."},{"before":"The","answer":"sun","after":"is out."},{"before":"I have an","answer":"enjoyable","after":"holiday."},{"before":"After","answer":"working","after":"so hard."},{"before":"I hope to","answer":"read","after":"your letter."}],"bank":["clear","sun","enjoyable","working","read"]},{"id":"k6-q3","type":"order","title":"College Welcome Day","given":"It starts at 10am, there is a small presentation in the main hall","sentences":["At the end of the talk, you will meet the head of department and teachers","These staff members give you a guided tour of the building","You have to stay with other students until lunch break","This meal is on the 2nd floor of the building"]},{"id":"k6-q4","type":"match","title":"Volunteering","people":[{"label":"A","text":"Some people enjoy volunteering abroad, but honestly, I feel most people are more interested in traveling. I believe we should use our time more meaningfully. Each town has many people in need. Their situations are difficult, and they don't have the means to improve their quality of life. They are individuals who have contributed a lot to the country. Sharing stories with them helps us understand the differences between generations. We can also broaden our knowledge about local history, traditions, and culture through their experiences."},{"label":"B","text":"My mother told me to do local volunteering because she is part of that organisation, but I'm not into it. I prefer volunteering abroad because I can develop soft skills — something that will benefit my future career. Also, meeting new people helps me expand my network and create valuable connections I can use later in my professional life."},{"label":"C","text":"I'm too busy and rarely have any free time to do anything, so spending even a few hours volunteering is difficult. I would have to take half a day off work. I see many people in need and they genuinely require some extra financial support. That's something I can help with because I earn a good salary. Making monthly donations is not a problem for me — it's how I show my support and contribution."},{"label":"D","text":"I believe there are many ways we can show kindness through volunteering. I'm retired now, and I currently help build houses for people in need. I work with a volunteering organisation that already has clear plans in place. Through this work, I've had the chance to experience different foreign cultures. We're often sent to various countries to carry out these projects, so it's also a great way to travel while doing something meaningful. The job involves manual labour, so we're able to improve our physical health — something that some people only begin to notice after a while."}],"questions":[{"q":"Who thinks it should help local community?","answer":"A"},{"q":"Who wants to enhance future career?","answer":"B"},{"q":"Who helps support charity work with money?","answer":"C"},{"q":"Who thinks volunteering helps improve physical health?","answer":"D"},{"q":"Who thinks it can improve knowledge about culture?","answer":"A"},{"q":"Who wants to make new friends?","answer":"B"},{"q":"Who thinks it is a way to travel?","answer":"D"}]}]}]</script>
+<script>
+(function(){
+"use strict";
+const DATA = JSON.parse(document.getElementById('data-blob').textContent);
+const app = document.getElementById('app');
+
+// item id -> item, and flat list
+const ALL = [];
+const SETBY = {};
+DATA.forEach(s => { SETBY[s.id]=s; s.items.forEach(it => { it._set=s.id; it._setLabel=s.label; ALL.push(it); }); });
+
+const state = { selectedSets:new Set(), pendingMode:null, mode:null,
+  queue:[], pos:0, answers:[], smartInitial:0, smartDone:null, smartStudied:0, smartCorrect:0 };
+
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ================= SPACED REPETITION =================
+const DAY=86400000, NEW_PER_SESSION=15, MASTER_IVL=21, SRS_KEY='klr_srs_v1', META_KEY='klr_meta_v1';
+let LS_OK=true; try{ localStorage.setItem('t','1'); localStorage.removeItem('t'); }catch(e){ LS_OK=false; }
+let MEM={srs:{},meta:null};
+function loadStore(){ if(!LS_OK)return MEM.srs; try{return JSON.parse(localStorage.getItem(SRS_KEY)||'{}');}catch(e){return{};} }
+function saveStore(s){ if(!LS_OK){MEM.srs=s;return;} try{localStorage.setItem(SRS_KEY,JSON.stringify(s));}catch(e){} }
+function loadMeta(){ if(!LS_OK)return MEM.meta||{lastDay:null,streak:0}; try{return JSON.parse(localStorage.getItem(META_KEY)||'null')||{lastDay:null,streak:0};}catch(e){return{lastDay:null,streak:0};} }
+function saveMeta(m){ if(!LS_OK){MEM.meta=m;return;} try{localStorage.setItem(META_KEY,JSON.stringify(m));}catch(e){} }
+function dstr(d){ return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function startTomorrow(){ const d=new Date(); d.setHours(0,0,0,0); return d.getTime()+DAY; }
+function touchStreak(){ const m=loadMeta(),t=dstr(new Date()); if(m.lastDay===t)return m; const y=new Date();y.setDate(y.getDate()-1); m.streak=(m.lastDay===dstr(y))?(m.streak||0)+1:1; m.lastDay=t; saveMeta(m); return m; }
+function defCard(){ return {ivl:0,ease:2.5,reps:0,lapses:0,due:0,last:0}; }
+function schedule(c,ok,now){ c=Object.assign(defCard(),c||{}); if(ok){ if(c.reps===0)c.ivl=1; else if(c.reps===1)c.ivl=3; else c.ivl=Math.max(1,Math.round(c.ivl*c.ease)); c.reps+=1; c.due=now+c.ivl*DAY; } else { c.lapses+=1; c.reps=0; c.ivl=0; c.ease=Math.max(1.3,c.ease-0.2); c.due=now; } c.last=now; return c; }
+function srsStats(){ const st=loadStore(),tmr=startTomorrow(); let due=0,newAvail=0,mastered=0,learned=0; ALL.forEach(it=>{ const s=st[it.id]; if(!s){newAvail++;return;} learned++; if(s.ivl>=MASTER_IVL)mastered++; if(s.due<tmr)due++; }); return {due,newAvail,mastered,learned,total:ALL.length,streak:loadMeta().streak||0}; }
+function buildSmartQueue(){ const st=loadStore(),tmr=startTomorrow(); const due=[],neu=[]; ALL.forEach(it=>{ const s=st[it.id]; if(!s)neu.push(it); else if(s.due<tmr){it._due=s.due;due.push(it);} }); due.sort((a,b)=>(a._due||0)-(b._due||0)); return shuffle(due).concat(shuffle(neu).slice(0,NEW_PER_SESSION)); }
+
+// ================= ROUTING =================
+function render(){
+  if(state.mode===null) renderHome();
+  else if(state.mode==='smart') renderRun(true);
+  else if(state.mode==='quiz') renderRun(false);
+  else if(state.mode==='review') renderReview();
+  else if(state.mode==='results') renderResults();
+  else if(state.mode==='smartDone') renderSmartDone();
+}
+
+function renderHome(){
+  const st=srsStats(), newToday=Math.min(st.newAvail,NEW_PER_SESSION);
+  let sets='';
+  DATA.forEach(s=>{ const sel=state.selectedSets.has(s.id)?'selected':''; sets+=`<button class="set-btn ${sel}" data-set="${s.id}"><div class="sname">${esc(s.label)}</div><div class="smeta">${s.items.length} bài</div></button>`; });
+  const lsNote=LS_OK?'':`<div class="smart-note">Máy/trình duyệt này không lưu được tiến độ — Học thông minh chỉ chạy tạm trong phiên.</div>`;
+  app.innerHTML=`
+    <header class="top"><div class="brand">Key <em>Reading</em></div><div class="tag">APTIS · Đề + Key</div></header>
+    <p class="home-intro">Ôn theo 5 dạng bài Reading. Toàn bộ nội dung có sẵn trong file — không cần mạng.</p>
+    <div class="section-label">Ôn hiệu quả nhất</div>
+    <div class="smart-hero" id="smartStart">
+      <div class="smart-top"><div><h3>Học thông minh</h3><p>App tự chọn đúng bài cần ôn hôm nay, giãn dần bài đã thuộc, lặp sớm bài hay sai — trộn xen kẽ các dạng.</p></div>
+        <div class="smart-go">${(st.due+newToday)>0?'Bắt đầu →':'Ôn thêm →'}</div></div>
+      <div class="smart-stats"><span class="sstat"><b>${st.due}</b> đến hạn</span><span class="sstat"><b>${newToday}</b> bài mới</span><span class="sstat"><b>${st.mastered}</b>/${st.total} đã thuộc</span><span class="sstat hot">🔥 <b>${st.streak}</b> ngày</span></div>
+      ${lsNote}
+    </div>
+    <div class="section-label">Tự chọn bộ để luyện</div>
+    <div class="set-grid">${sets}</div>
+    <div class="mode-cards" style="margin-top:14px;">
+      <button class="mode-card" data-mode="quiz"><div class="icon">Q</div><div><h3>Làm & chấm điểm</h3><p>Tự làm từng bài (điền từ / sắp xếp / ghép ý kiến / thứ tự tiêu đề), app chấm ngay và tổng kết.</p></div></button>
+      <button class="mode-card" data-mode="review"><div class="icon">R</div><div><h3>Xem nhanh đáp án (flashcard)</h3><p>Đọc đề rồi bấm để xem đáp án đúng ngay — lướt nhanh để ghi nhớ.</p></div></button>
+    </div>
+    <div class="start-bar"><button class="start-btn" id="startBtn" disabled>Chọn bộ để bắt đầu</button></div>`;
+  document.getElementById('smartStart').addEventListener('click',startSmart);
+  app.querySelectorAll('.set-btn').forEach(b=>b.addEventListener('click',()=>{ const id=b.dataset.set; if(state.selectedSets.has(id))state.selectedSets.delete(id); else state.selectedSets.add(id); b.classList.toggle('selected'); updateStart(); }));
+  app.querySelectorAll('.mode-card').forEach(b=>b.addEventListener('click',()=>{ app.querySelectorAll('.mode-card').forEach(x=>x.style.borderColor=''); b.style.borderColor='var(--brass)'; state.pendingMode=b.dataset.mode; updateStart(); }));
+  document.getElementById('startBtn').addEventListener('click',startRun);
+  updateStart();
+}
+function updateStart(){ const b=document.getElementById('startBtn'); if(!b)return; const n=state.selectedSets.size;
+  if(n===0){b.disabled=true;b.textContent='Chọn bộ để bắt đầu';return;}
+  if(!state.pendingMode){b.disabled=true;b.textContent=`Đã chọn ${n} bộ — chọn cách ôn`;return;}
+  b.disabled=false; b.textContent=(state.pendingMode==='quiz'?'Bắt đầu làm bài':'Bắt đầu xem nhanh')+` · ${n} bộ`; }
+
+function collectItems(){ let q=[]; DATA.forEach(s=>{ if(state.selectedSets.has(s.id)) q=q.concat(s.items); }); return q; }
+function startRun(){ state.queue=collectItems(); state.pos=0; state.answers=[]; state.mode=state.pendingMode; render(); }
+function startSmart(){ const q=buildSmartQueue(); state.queue=q; state.pos=0; state.mode='smart'; state.smartInitial=q.length; state.smartDone=new Set(); state.smartStudied=0; state.smartCorrect=0; render(); }
+function goHome(){ state.mode=null; state.pendingMode=null; render(); }
+
+// ================= ITEM BODY (interactive) =================
+// returns {html, wire(container,onChange) -> {isReady(), grade()->bool}}
+function partName(it){ if(it.type==='gap')return 'Điền từ'; if(it.type==='match')return 'Ghép ý kiến'; if(it.subtype==='heading')return 'Thứ tự tiêu đề'; if(it.type==='order')return 'Sắp xếp câu'; return ''; }
+
+function buildInteractive(it){
+  if(it.type==='gap') return gapInteractive(it);
+  if(it.type==='match') return matchInteractive(it);
+  return orderInteractive(it); // order + heading
+}
+function buildAnswerView(it){
+  if(it.type==='gap') return gapAnswer(it);
+  if(it.type==='match') return matchAnswer(it);
+  return orderAnswer(it);
+}
+
+// ---- GAP ----
+function gapInteractive(it){
+  const bank=shuffle(it.bank);
+  const opts='<option value=""></option>'+bank.map(w=>`<option value="${esc(w)}">${esc(w)}</option>`).join('');
+  let lines='';
+  if(it.example) lines+=`<div class="gap-line gap-ex">${esc(it.example.before)} <b>${esc(it.example.answer)}</b> ${esc(it.example.after)}</div>`;
+  it.gaps.forEach((g,i)=>{ lines+=`<div class="gap-line">${esc(g.before)} <select class="gap-sel" data-i="${i}">${opts}</select> ${esc(g.after)}</div>`; });
+  const html=`<div class="card"><div class="task-title">${esc(it.title)}</div><div class="task-instr">Chọn đúng từ cho mỗi chỗ trống (mỗi từ dùng một lần).</div>${lines}<div class="feedback" id="fb"></div></div>`;
+  return {html, wire(root,onChange){
+    const sels=Array.from(root.querySelectorAll('.gap-sel'));
+    sels.forEach(s=>s.addEventListener('change',onChange));
+    return { isReady:()=>sels.every(s=>s.value!==''),
+      grade:()=>{ let ok=true; sels.forEach(s=>{ const i=+s.dataset.i, ans=it.gaps[i].answer; s.disabled=true; if(s.value===ans){s.classList.add('ok');} else {s.classList.add('no'); ok=false; const sp=document.createElement('span'); sp.className='fix-note'; sp.innerHTML=' → <b>'+esc(ans)+'</b>'; s.parentNode.appendChild(sp);} });
+        const fb=root.querySelector('#fb'); fb.className='feedback '+(ok?'ok':'no'); fb.textContent=ok?'Chính xác cả 5 chỗ!':'Có chỗ chưa đúng — xem đáp án màu xanh.'; return ok; } };
+  }};
+}
+function gapAnswer(it){
+  let lines='';
+  if(it.example) lines+=`<div class="gap-line gap-ex">${esc(it.example.before)} <b>${esc(it.example.answer)}</b> ${esc(it.example.after)}</div>`;
+  it.gaps.forEach(g=>{ lines+=`<div class="gap-line">${esc(g.before)} <span class="ans-word">${esc(g.answer)}</span> ${esc(g.after)}</div>`; });
+  return `<div class="card"><div class="task-title">${esc(it.title)}</div>${lines}</div>`;
+}
+
+// ---- ORDER (and heading) ----
+function orderInteractive(it){
+  const isHead=it.subtype==='heading';
+  const givenHtml=it.given?`<div class="given-card"><span class="lbl">Câu mở đầu (cho sẵn)</span>${esc(it.given)}</div>`:'';
+  const instr=isHead?'Sắp xếp các tiêu đề theo đúng thứ tự đoạn 1→7 (chạm để chọn).':'Chạm các câu theo đúng thứ tự (câu tiếp theo của phần cho sẵn).';
+  const html=`<div class="card"><div class="task-title">${esc(it.title)}</div><div class="task-instr">${instr}</div>${givenHtml}
+    <div class="subhead">Thứ tự của bạn</div><div class="seq-list" id="seq"></div>
+    <div class="subhead">${isHead?'Các tiêu đề':'Các câu'}</div><div class="pool-list" id="pool"></div>
+    <div class="feedback" id="fb"></div><div id="corr"></div></div>`;
+  return {html, wire(root,onChange){
+    const n=it.sentences.length;
+    let pool=shuffle(it.sentences.map((_,i)=>i));
+    let chosen=[]; let locked=false;
+    const seqEl=root.querySelector('#seq'), poolEl=root.querySelector('#pool');
+    function paint(){
+      seqEl.innerHTML = chosen.length?chosen.map((idx,pos)=>`<div class="sent" data-role="seq" data-idx="${idx}"><span class="num">${pos+1}</span><span>${esc(it.sentences[idx])}</span></div>`).join('')
+        : `<div class="seq-empty">Chưa chọn câu nào…</div>`;
+      poolEl.innerHTML = pool.length?pool.map(idx=>`<div class="sent" data-role="pool" data-idx="${idx}"><span class="num">+</span><span>${esc(it.sentences[idx])}</span></div>`).join('')
+        : `<div class="seq-empty">Đã xếp hết.</div>`;
+      if(!locked){
+        seqEl.querySelectorAll('[data-role="seq"]').forEach(el=>el.addEventListener('click',()=>{ const idx=+el.dataset.idx; chosen=chosen.filter(x=>x!==idx); pool.push(idx); paint(); onChange(); }));
+        poolEl.querySelectorAll('[data-role="pool"]').forEach(el=>el.addEventListener('click',()=>{ const idx=+el.dataset.idx; pool=pool.filter(x=>x!==idx); chosen.push(idx); paint(); onChange(); }));
+      }
+    }
+    paint();
+    return { isReady:()=>chosen.length===n,
+      grade:()=>{ locked=true; let ok=true;
+        seqEl.innerHTML=chosen.map((idx,pos)=>{ const right=(idx===pos); if(!right)ok=false; return `<div class="sent locked ${right?'ok':'no'}"><span class="num">${pos+1}</span><span>${esc(it.sentences[idx])}</span></div>`; }).join('');
+        poolEl.innerHTML=''; 
+        const fb=root.querySelector('#fb'); fb.className='feedback '+(ok?'ok':'no'); fb.textContent=ok?'Chính xác toàn bộ thứ tự!':'Thứ tự chưa đúng — đây là thứ tự đúng:';
+        if(!ok){ root.querySelector('#corr').innerHTML=`<div class="correct-order">`+it.sentences.map((s,i)=>`<div class="co"><span class="num">${i+1}</span><span>${esc(s)}</span></div>`).join('')+`</div>`; }
+        return ok; } };
+  }};
+}
+function orderAnswer(it){
+  const isHead=it.subtype==='heading';
+  const givenHtml=it.given?`<div class="given-card"><span class="lbl">Câu mở đầu</span>${esc(it.given)}</div>`:'';
+  return `<div class="card"><div class="task-title">${esc(it.title)}</div>${givenHtml}<div class="correct-order" style="border-top:none;padding-top:2px;">`+
+    it.sentences.map((s,i)=>`<div class="co"><span class="num">${i+1}</span><span>${esc(s)}</span></div>`).join('')+`</div></div>`;
+}
+
+// ---- MATCH ----
+function matchInteractive(it){
+  const labels=it.people.map(p=>p.label);
+  const opts='<option value=""></option>'+labels.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('');
+  const people=it.people.map(p=>`<div class="person"><div class="plabel">${esc(p.label)}</div><div class="ptext">${esc(p.text)}</div></div>`).join('');
+  const qs=it.questions.map((q,i)=>`<div class="mq"><div class="mqt">${i+1}. ${esc(q.q)}</div><select class="match-sel" data-i="${i}">${opts}</select></div>`).join('');
+  const html=`<div class="card"><div class="task-title">${esc(it.title)}</div><div class="task-instr">Đọc 4 ý kiến rồi chọn người phù hợp cho mỗi câu.</div>${people}<div style="margin-top:6px;">${qs}</div><div class="feedback" id="fb"></div></div>`;
+  return {html, wire(root,onChange){
+    const sels=Array.from(root.querySelectorAll('.match-sel'));
+    sels.forEach(s=>s.addEventListener('change',onChange));
+    return { isReady:()=>sels.every(s=>s.value!==''),
+      grade:()=>{ let ok=true; sels.forEach(s=>{ const i=+s.dataset.i, ans=it.questions[i].answer; s.disabled=true; if(s.value===ans)s.classList.add('ok'); else {s.classList.add('no'); ok=false; const sp=document.createElement('span'); sp.className='mfix'; sp.textContent='→ '+ans; s.parentNode.appendChild(sp);} });
+        const fb=root.querySelector('#fb'); fb.className='feedback '+(ok?'ok':'no'); fb.textContent=ok?'Chính xác cả 7 câu!':'Có câu chưa đúng — xem đáp án bên phải.'; return ok; } };
+  }};
+}
+function matchAnswer(it){
+  const people=it.people.map(p=>`<div class="person"><div class="plabel">${esc(p.label)}</div><div class="ptext">${esc(p.text)}</div></div>`).join('');
+  const qs=it.questions.map((q,i)=>`<div class="mq"><div class="mqt">${i+1}. ${esc(q.q)}</div><span class="mfix">${esc(q.answer)}</span></div>`).join('');
+  return `<div class="card"><div class="task-title">${esc(it.title)}</div>${people}<div style="margin-top:6px;">${qs}</div></div>`;
+}
+
+// ================= RUN (quiz + smart) =================
+function renderRun(smart){
+  const item=state.queue[state.pos];
+  if(!item||state.pos>=state.queue.length){ state.mode=smart?'smartDone':'results'; render(); return; }
+  let pill, pct;
+  if(smart){ const done=state.smartDone.size; const remain=Math.max(0,state.smartInitial-done); pill=`Còn ${remain} bài`; pct=state.smartInitial?Math.round(done/state.smartInitial*100):0; }
+  else { pill=`${state.pos+1}/${state.queue.length}`; pct=Math.round(state.pos/state.queue.length*100); }
+  const build=buildInteractive(item);
+  const store=smart?loadStore():null;
+  const flag=smart?(store[item.id]?`<span class="srs-flag due">ôn lại</span>`:`<span class="srs-flag new">bài mới</span>`):'';
+  app.innerHTML=`
+    <div class="quiz-header"><button class="back-btn" id="backBtn">← Thoát</button><div class="progress-pill">${pill}</div></div>
+    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="meta-row"><span class="part-badge">${partName(item)} · ${esc(item._setLabel)}</span>${flag}</div>
+    ${build.html}
+    <div class="nav-row"><button class="nav-btn primary" id="actBtn" disabled>Kiểm tra</button></div>`;
+  document.getElementById('backBtn').addEventListener('click',goHome);
+  const root=app; const ctl=build.wire(root,updateAct);
+  const actBtn=document.getElementById('actBtn');
+  let graded=false;
+  function updateAct(){ if(!graded) actBtn.disabled=!ctl.isReady(); }
+  updateAct();
+  actBtn.addEventListener('click',()=>{
+    if(!graded){
+      if(!ctl.isReady())return;
+      const ok=ctl.grade(); graded=true;
+      if(smart){ const now=Date.now(); touchStreak(); const s=loadStore(); s[item.id]=schedule(s[item.id],ok,now); saveStore(s);
+        state.smartStudied++; if(ok){state.smartCorrect++; state.smartDone.add(item.id);} else {state.smartDone.delete(item.id); item._relearn=true;} }
+      else { state.answers.push({ok}); }
+      actBtn.textContent = (state.pos>=state.queue.length-1 && !(smart)) ? 'Xem kết quả' : 'Bài tiếp theo';
+      actBtn.disabled=false;
+    } else {
+      if(smart && item._relearn){ item._relearn=false; const at=Math.min(state.queue.length,state.pos+3); state.queue.splice(at,0,item); }
+      state.pos++; render();
+    }
+  });
+}
+
+// ================= REVIEW (flashcard) =================
+function renderReview(){
+  const item=state.queue[state.pos];
+  if(!item||state.pos>=state.queue.length){
+    app.innerHTML=`<header class="top"><div class="brand">Key <em>Reading</em></div><div class="tag">Hoàn tất</div></header><div class="empty-hint" style="padding-top:50px;">Đã xem hết các bài đã chọn.</div><div class="nav-row" style="margin-top:16px;"><button class="nav-btn primary" id="hb">Về trang chủ</button></div>`;
+    document.getElementById('hb').addEventListener('click',goHome); return;
+  }
+  const pct=Math.round(state.pos/state.queue.length*100);
+  app.innerHTML=`
+    <div class="quiz-header"><button class="back-btn" id="backBtn">← Thoát</button><div class="progress-pill">${state.pos+1}/${state.queue.length}</div></div>
+    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="meta-row"><span class="part-badge">${partName(item)} · ${esc(item._setLabel)}</span></div>
+    <div id="slot"></div>
+    <div class="nav-row"><button class="nav-btn ghost" id="prevBtn" ${state.pos===0?'disabled':''}>Trước</button><button class="nav-btn primary" id="revBtn">Xem đáp án</button></div>`;
+  const build=buildInteractive(item);
+  document.getElementById('slot').innerHTML=build.html;
+  build.wire(app,()=>{}); // interactive but we won't grade; user can try then reveal
+  document.getElementById('backBtn').addEventListener('click',goHome);
+  document.getElementById('prevBtn').addEventListener('click',()=>{ state.pos=Math.max(0,state.pos-1); render(); });
+  const revBtn=document.getElementById('revBtn');
+  let revealed=false;
+  revBtn.addEventListener('click',()=>{
+    if(!revealed){ document.getElementById('slot').innerHTML=buildAnswerView(item); revealed=true; revBtn.textContent='Bài tiếp theo'; }
+    else { state.pos++; render(); }
+  });
+}
+
+// ================= RESULTS =================
+function renderResults(){
+  const total=state.answers.length, correct=state.answers.filter(a=>a.ok).length;
+  const pct=total?Math.round(correct/total*100):0;
+  app.innerHTML=`<header class="top"><div class="brand">Key <em>Reading</em></div><div class="tag">Kết quả</div></header>
+    <div class="result-hero"><div class="result-score">${correct}<span>/${total}</span></div><div class="result-label">${pct}% số bài đúng hoàn toàn</div></div>
+    <div class="empty-hint">Mỗi "bài" tính đúng khi anh làm đúng toàn bộ (cả 5 chỗ trống / cả thứ tự / cả 7 câu ghép).</div>
+    <div class="nav-row" style="margin-top:16px;"><button class="nav-btn ghost" id="hb">Về trang chủ</button><button class="nav-btn primary" id="rb">Làm lại</button></div>`;
+  document.getElementById('hb').addEventListener('click',goHome);
+  document.getElementById('rb').addEventListener('click',()=>{ state.pendingMode='quiz'; startRun(); });
+}
+function renderSmartDone(){
+  const st=srsStats(); const pct=state.smartStudied?Math.round(state.smartCorrect/state.smartStudied*100):0;
+  app.innerHTML=`<header class="top"><div class="brand">Key <em>Reading</em></div><div class="tag">Học thông minh</div></header>
+    <div class="result-hero"><div class="result-score">${state.smartDone.size}<span> bài</span></div><div class="result-label">Xong phiên hôm nay · đúng ${pct}% số lượt</div></div>
+    <div class="smart-stats" style="justify-content:center;margin-bottom:8px;"><span class="sstat"><b>${st.due}</b> còn đến hạn</span><span class="sstat"><b>${st.mastered}</b>/${st.total} đã thuộc</span><span class="sstat hot">🔥 <b>${st.streak}</b> ngày</span></div>
+    <div class="empty-hint">Bài đúng đã được hẹn ôn lại xa hơn; bài sai sẽ quay lại sớm. Quay lại mỗi ngày để nhớ lâu nhất.</div>
+    <div class="nav-row" style="margin-top:16px;"><button class="nav-btn ghost" id="hb">Về trang chủ</button>${(st.due+Math.min(st.newAvail,NEW_PER_SESSION))>0?'<button class="nav-btn primary" id="mb">Ôn tiếp</button>':''}</div>`;
+  document.getElementById('hb').addEventListener('click',goHome);
+  const mb=document.getElementById('mb'); if(mb)mb.addEventListener('click',startSmart);
+}
+
+render();
+})();
+</script>
+</body>
+</html>
